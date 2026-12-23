@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Sveltia CMS for sheafpack.org. The fields match src/content.config.ts.
+
+backend:
+  name: github
+  repo: sheafpack/website
+  branch: main
+  # Sign in with a GitHub token for now (see README). To sign in with a GitHub
+  # button instead, deploy the Cloudflare Worker, then replace this line with
+  # base_url: https://<your worker>.workers.dev
+  auth_methods: [token]
+  commit_messages:
+    create: 'Add {{collection}} "{{slug}}"'
+    update: 'Edit {{collection}} "{{slug}}"'
+    delete: 'Delete {{collection}} "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+site_url: https://sheafpack.org
+display_url: https://sheafpack.org
+logo:
+  src: /favicon.svg
+
+media_folder: public/images
+public_folder: /images
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: news
+    label: News
+    label_singular: News post
+    folder: src/content/news
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'news/{{slug}}/'
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title }
+      - { name: date, label: Date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: summary, label: Summary, widget: text, required: false, hint: One or two sentences, shown in the news list and the feed. }
+      - { name: draft, label: Draft (hidden from the site), widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: src/content/pages
+    create: true
+    delete: false
+    slug: '{{slug}}'
+    preview_path: '{{slug}}/'
+    identifier_field: title
+    fields:
+      - { name: title, label: Title }
+      - { name: description, label: Description (for search engines), required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  - name: settings
+    label: Home page
+    editor:
+      preview: false
+    files:
+      - name: home
+        label: Home page
+        file: src/content/settings/home.yaml
+        fields:
+          - { name: headline, label: Headline }
+          - { name: intro, label: Introduction, widget: text }
+          - { name: status, label: Status line, hint: Shown under the buttons, e.g. the draft number. }
+          - name: features
+            label: Features
+            widget: list
+            fields:
+              - { name: title, label: Title }
+              - { name: text, label: Text, widget: text }

@@ -1,0 +1,69 @@
+---
+import '../styles/site.css';
+import { REPO, SPEC } from '../lib';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = 'Sheaf is an open file format for Bible study resources: one SQLite file per resource, words as tokens with annotation layers, and signed packages.' } = Astro.props;
+const fullTitle = title ? `${title} · Sheaf` : 'Sheaf: an open format for Bible study resources';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/spec/', label: 'Specification' },
+  { href: '/tools/', label: 'Tools' },
+  { href: '/news/', label: 'News' },
+  { href: '/about/', label: 'About' },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Sheaf news" href="/news/rss.xml" />
+    <link rel="preload" href="/fonts/Gentium-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#2f3b4c" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="36" height="36" />
+          <span>Sheaf</span>
+        </a>
+        <nav aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path === n.href.replace(/\/$/, '') ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap cols">
+        <div>
+          <p><strong>Sheaf</strong> is an open format: the specification is CC BY 4.0, its schemas CC0.</p>
+          <p>The reference tools are MIT or Apache-2.0.</p>
+        </div>
+        <ul>
+          <li><a href={SPEC}>Specification</a></li>
+          <li><a href={REPO}>Source code</a></li>
+          <li><a href="/news/rss.xml">News feed (RSS)</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

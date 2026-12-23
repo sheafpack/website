@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newsPosts, formatDate } from '../../lib';
+const posts = await newsPosts();
+---
+<Base title="News" description="News about Sheaf.">
+  <div class="prose">
+    <h1>News</h1>
+    <ul class="posts">
+      {posts.map((p) => (
+        <li><a href={`/news/${p.id}/`}>{p.data.title}</a>
+          <div class="meta">{formatDate(p.data.date)}</div>
+          {p.data.summary && <p>{p.data.summary}</p>}</li>
+      ))}
+    </ul>
+    <p class="meta"><a href="/news/rss.xml">Follow with RSS</a></p>
+  </div>
+</Base>

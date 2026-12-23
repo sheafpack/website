@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { single, newsPosts, formatDate, SPEC, SCHEMA, REPO } from '../lib';
+
+const home = await single('home', 'home');
+const latest = (await newsPosts()).slice(0, 3);
+const sql = `SELECT group_concat(t.text || t.after, '' ORDER BY t.pos)
+FROM sheaf_verse v
+JOIN sheaf_token t ON t.pos BETWEEN v.first_pos AND v.last_pos
+WHERE v.scheme = 'bible.kjv' AND v.ref = 'John.3.16'
+  AND t.stream IS NULL;`;
+---
+<Base>
+  <section class="wrap hero">
+    <div>
+      <h1>{home.headline}</h1>
+      <p class="lead">{home.intro}</p>
+      <div class="actions">
+        <a class="button" href={SPEC}>Read the specification</a>
+        <a class="button secondary" href="/tools/">Tools</a>
+      </div>
+      <p class="meta">{home.status}</p>
+    </div>
+    <div>
+      <p class="meta">Any SQLite library can read a Sheaf file. A verse, with no Sheaf code at all:</p>
+      <pre><code>{sql}</code></pre>
+      <p class="meta">Reference systems are explicit: a verse that isn't listed doesn't exist, and readers never substitute a neighbour.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Why Sheaf</h2>
+    <ul class="features">
+      {home.features.map((f) => (
+        <li><h3>{f.title}</h3><p>{f.text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Get started</h2>
+    <ul>
+      <li>The <a href={SPEC}>format specification</a> and the normative <a href={SCHEMA}>SQL schema</a>.</li>
+      <li>The <a href={REPO}>reference tools</a> in Rust: read, write, validate, import, pack, sign and publish.</li>
+      <li>Apps that read Sheaf: <a href="https://barleybible.org">Barley</a>, a free Bible study app for Android, Linux and Windows.</li>
+    </ul>
+  </section>
+
+  {latest.length > 0 && (
+    <section class="wrap">
+      <h2>News</h2>
+      <ul class="posts">
+        {latest.map((p) => (
+          <li><a href={`/news/${p.id}/`}>{p.data.title}</a> <span class="meta">· {formatDate(p.data.date)}</span>
+            {p.data.summary && <p>{p.data.summary}</p>}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

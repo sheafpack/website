@@ -1,0 +1,23 @@
+headline: An open format for Bible study resources
+intro: >-
+  Sheaf stores Bibles, original-language texts, lexicons, commentaries,
+  dictionaries and books as plain SQLite files, with every word addressable and
+  every annotation in its own layer. Any app, open or closed, may read and write it.
+status: Draft 0.3. The format will change before 1.0.
+features:
+  - title: One resource, one SQLite file
+    text: Readable from any language with an ordinary SQLite library. No special code, no proprietary container.
+  - title: Words as tokens, everything else as layers
+    text: Strong's numbers, morphology, lemmas, word alignments between texts, editions, footnotes and more are separate layers that point at stable word ids.
+  - title: References are explicit
+    text: Versification mappings are data, not guesswork. A verse that is missing is reported as missing, never filled from a neighbour.
+  - title: Signed packages
+    text: Compact .sheafpack files signed with ed25519. Integrity is checked whatever route a file took, from a website, a mirror or a USB stick.
+  - title: Static repositories
+    text: A repository is a folder of plain files with a signed catalogue. Host it anywhere, mirror it freely, or copy it to a memory stick.
+  - title: Licences travel with the content
+    text: Every resource records its SPDX licence, permitted uses and provenance, so apps can show and respect them.
+  - title: Room to grow
+    text: Built to hold apparatus, syntax, senses, entities and page milestones. Readers ignore tables and layers they don't know.
+  - title: Open for everyone
+    text: The specification is CC BY 4.0 and the schemas CC0. A royalty-free patent commitment will come with the first non-draft release.
