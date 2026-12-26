@@ -1,0 +1,11 @@
+// Cloudflare Workers: this site is static files only (dist/), no Worker script.
+// The name must match the Worker's name in the Cloudflare dashboard.
+{
+  "name": "sheafpack",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "send_metrics": false
+}

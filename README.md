@@ -1,6 +1,6 @@
 # sheafpack.org
 
-The website for [Sheaf](https://github.com/sheafpack/Sheaf), the open format for Bible study resources, built with [Astro](https://astro.build) and edited with [Sveltia CMS](https://sveltiacms.app). It is hosted for free on Cloudflare Pages. sheafpack.com redirects here.
+The website for [Sheaf](https://github.com/sheafpack/Sheaf), the open format for Bible study resources, built with [Astro](https://astro.build) and edited with [Sveltia CMS](https://sveltiacms.app). It is hosted for free on Cloudflare (Workers static assets). sheafpack.com redirects here.
 
 ## Working on it
 
@@ -20,7 +20,8 @@ npm run preview    # serve dist/
 | `src/pages/` | Page templates |
 | `src/styles/site.css` | All the styling, light and dark |
 | `public/admin/` | The editor: `index.html` loads Sveltia CMS, `config.yml` describes the content |
-| `public/_headers` | Security and cache headers for Cloudflare Pages |
+| `public/_headers` | Security and cache headers, applied by Cloudflare |
+| `wrangler.jsonc` | The Cloudflare Worker that serves `dist/` |
 
 A new page is a Markdown file in `src/content/pages/`; it is served at `/<file name>/`. If you add or rename a field, change both `src/content.config.ts` and `public/admin/config.yml`.
 
@@ -41,19 +42,21 @@ On your own computer you can also edit without signing in: run `npm run dev`, op
 
 The editor script is pinned to one version of Sveltia CMS with its SHA-384, so a changed file on the CDN is refused. To move to a newer version: `scripts/update-sveltia.sh` (or `scripts/update-sveltia.sh 5.19.0`), check that `/admin/` still works, and commit.
 
-## Hosting on Cloudflare Pages (free)
+## Hosting on Cloudflare (free)
 
 Done once. Both `sheafpack.org` and `sheafpack.com` need to be on Cloudflare (free plan): Cloudflare › Add a domain, then at the registrar, change each domain's nameservers to the two Cloudflare gives you. (Skip this if the domains are registered with Cloudflare.)
 
-### 1. The Pages project
+### 1. The Worker
 
-1. Push this folder to GitHub as `sheafpack/website` (public or private both work).
-2. Cloudflare › Workers & Pages › Create › **Pages** › Connect to Git. Allow Cloudflare's GitHub app access to `sheafpack/website` only.
-3. Build settings: framework preset **Astro**, build command `npm run build`, output directory `dist`, production branch `main`.
-4. Save and deploy. The site appears at `https://sheafpack.pages.dev` (or a similar name, if that one is taken).
-5. The project › Custom domains › Set up a custom domain › `sheafpack.org`. Cloudflare adds the DNS record itself.
+The site is served as static files by a Cloudflare Worker (no Worker script runs; static files are free and unlimited). `wrangler.jsonc` describes it.
 
-Leave Cloudflare Web Analytics off: the privacy page says the site has no analytics.
+1. Cloudflare › Workers & Pages › Create › **Import a repository**. Allow Cloudflare's GitHub app access to `sheafpack/website` only, and pick it.
+2. Project name: **`sheafpack`**. It must match `name` in `wrangler.jsonc`.
+3. Build command `npm run build`, deploy command `npx wrangler deploy`, production branch `main`. Deploy.
+4. The site appears at `https://sheafpack.<your subdomain>.workers.dev`.
+5. The Worker › Settings › Domains & Routes › Add › **Custom domain** › `sheafpack.org`. Cloudflare adds the DNS record and certificate itself.
+
+Without `wrangler.jsonc`, `wrangler deploy` tries to turn the site into a server app (Astro's Cloudflare adapter, KV sessions, Cloudflare Images) and fails; keep the file. Leave Cloudflare Web Analytics off: the privacy page says the site has no analytics.
 
 ### 2. Redirect www and sheafpack.com to sheafpack.org
 
